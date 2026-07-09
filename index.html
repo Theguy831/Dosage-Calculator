@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Medicine Dosage Calculator</title>
+
+  <!-- ============================================================
+       STYLES
+       All styles live here so the file is self-contained and works
+       on GitHub Pages without a build step.
+  ============================================================ -->
+  <style>
+    /* ── Reset & base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      /* Color system */
+      --primary-50:  #eff6ff;
+      --primary-100: #dbeafe;
+      --primary-500: #3b82f6;
+      --primary-600: #2563eb;
+      --primary-700: #1d4ed8;
+
+      --success-50:  #f0fdf4;
+      --success-500: #22c55e;
+      --success-600: #16a34a;
+      --success-700: #15803d;
+
+      --warning-50:  #fffbeb;
+      --warning-400: #fbbf24;
+      --warning-600: #d97706;
+
+      --error-50:  #fef2f2;
+      --error-500: #ef4444;
+      --error-600: #dc2626;
+
+      --neutral-50:  #f9fafb;
+      --neutral-100: #f3f4f6;
+      --neutral-200: #e5e7eb;
+      --neutral-300: #d1d5db;
+      --neutral-400: #9ca3af;
+      --neutral-500: #6b7280;
+      --neutral-600: #4b5563;
+      --neutral-700: #374151;
+      --neutral-800: #1f2937;
+      --neutral-900: #111827;
+
+      /* Spacing (8 px base) */
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --space-8: 32px;
+      --space-10: 40px;
+      --space-12: 48px;
+
+      /* Typography */
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+                   "Helvetica Neue", Arial, sans-serif;
+      --text-sm:   0.875rem;   /* 14 px */
+      --text-base: 1rem;       /* 16 px */
+      --text-lg:   1.125rem;   /* 18 px */
+      --text-xl:   1.25rem;    /* 20 px */
+      --text-2xl:  1.5rem;     /* 24 px */
+      --text-3xl:  1.875rem;   /* 30 px */
+
+      /* Borders / shadows */
+      --radius-sm: 6px;
+      --radius:    10px;
+      --radius-lg: 16px;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.06);
+      --shadow:    0 4px 6px -1px rgba(0,0,0,.1), 0 2px 4px -1px rgba(0,0,0,.06);
+      --shadow-lg: 0 10px 24px -3px rgba(0,0,0,.12), 0 4px 8px -2px rgba(0,0,0,.08);
+    }
+
+    html { font-size: 16px; }
+
+    body {
+      font-family: var(--font-sans);
+      background: linear-gradient(135deg, #e0ecff 0%, #f0f9f0 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: var(--space-6);
+      color: var(--neutral-800);
+    }
+
+    /* ── Card ── */
+    .card {
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      width: 100%;
+      max-width: 440px;
+      overflow: hidden;
+    }
+
+    /* ── Card header ── */
+    .card-header {
+      background: linear-gradient(135deg, var(--primary-600), var(--primary-700));
+      padding: var(--space-8) var(--space-8) var(--space-6);
+      text-align: center;
+      color: #fff;
+    }
+
+    .card-header .icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 56px;
+      height: 56px;
+      background: rgba(255,255,255,.2);
+      border-radius: 50%;
+      margin-bottom: var(--space-3);
+    }
+
+    .card-header h1 {
+      font-size: var(--text-2xl);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin-bottom: var(--space-1);
+    }
+
+    .card-header p {
+      font-size: var(--text-sm);
+      opacity: 0.85;
+      line-height: 1.5;
+    }
+
+    /* ── Card body ── */
+    .card-body { padding: var(--space-8); }
+
+    /* ── Form field ── */
+    .field { margin-bottom: var(--space-5); }
+
+    .field label {
+      display: block;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--neutral-700);
+      margin-bottom: var(--space-2);
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-wrapper input {
+      width: 100%;
+      padding: var(--space-3) 52px var(--space-3) var(--space-4);
+      border: 1.5px solid var(--neutral-200);
+      border-radius: var(--radius-sm);
+      font-size: var(--text-base);
+      color: var(--neutral-800);
+      background: var(--neutral-50);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+      outline: none;
+      -moz-appearance: textfield;
+    }
+
+    /* Remove browser number spinners */
+    .input-wrapper input::-webkit-inner-spin-button,
+    .input-wrapper input::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+    .input-wrapper input:focus {
+      border-color: var(--primary-500);
+      background: #fff;
+      box-shadow: 0 0 0 3px rgba(59,130,246,.15);
+    }
+
+    .input-wrapper input.input-error {
+      border-color: var(--error-500);
+      background: var(--error-50);
+      box-shadow: 0 0 0 3px rgba(239,68,68,.12);
+    }
+
+    .input-unit {
+      position: absolute;
+      right: var(--space-3);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--neutral-400);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    /* ── Inline error ── */
+    .field-error {
+      display: none;
+      align-items: center;
+      gap: var(--space-1);
+      margin-top: var(--space-2);
+      font-size: var(--text-sm);
+      color: var(--error-600);
+      line-height: 1.4;
+    }
+
+    .field-error.visible { display: flex; }
+
+    /* ── Calculate button ── */
+    .btn-calc {
+      width: 100%;
+      padding: var(--space-4);
+      background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      font-size: var(--text-base);
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
+      box-shadow: 0 2px 8px rgba(37,99,235,.35);
+      margin-bottom: var(--space-2);
+    }
+
+    .btn-calc:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 14px rgba(37,99,235,.45);
+    }
+
+    .btn-calc:active { transform: translateY(0); box-shadow: none; }
+
+    /* ── Reset link ── */
+    .btn-reset {
+      display: block;
+      width: 100%;
+      padding: var(--space-2);
+      background: none;
+      border: none;
+      color: var(--neutral-400);
+      font-size: var(--text-sm);
+      cursor: pointer;
+      text-align: center;
+      transition: color 0.15s ease;
+      margin-bottom: var(--space-5);
+    }
+
+    .btn-reset:hover { color: var(--error-500); }
+
+    /* ── Divider ── */
+    .divider {
+      border: none;
+      border-top: 1px solid var(--neutral-100);
+      margin: var(--space-5) 0;
+    }
+
+    /* ── Results ── */
+    #results-area {
+      display: none;
+      animation: slideDown 0.28s cubic-bezier(0.34,1.2,0.64,1);
+    }
+
+    #results-area.visible { display: block; }
+
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-label {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--neutral-500);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: var(--space-2);
+    }
+
+    .result-pill {
+      display: inline-flex;
+      align-items: baseline;
+      gap: var(--space-1);
+      background: var(--success-50);
+      border: 1.5px solid #bbf7d0;
+      border-radius: var(--radius);
+      padding: var(--space-3) var(--space-5);
+      margin-bottom: var(--space-5);
+    }
+
+    .result-value {
+      font-size: var(--text-3xl);
+      font-weight: 800;
+      color: var(--success-700);
+      line-height: 1;
+    }
+
+    .result-unit {
+      font-size: var(--text-lg);
+      font-weight: 600;
+      color: var(--success-600);
+    }
+
+    /* ── Info cards ── */
+    .info-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--space-3);
+      margin-bottom: var(--space-5);
+    }
+
+    .info-card {
+      background: var(--neutral-50);
+      border: 1px solid var(--neutral-200);
+      border-radius: var(--radius-sm);
+      padding: var(--space-3) var(--space-4);
+    }
+
+    .info-card .info-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--neutral-400);
+      margin-bottom: var(--space-1);
+    }
+
+    .info-card .info-value {
+      font-size: var(--text-base);
+      font-weight: 700;
+      color: var(--neutral-800);
+    }
+
+    /* ── Instructions box ── */
+    .instructions {
+      background: var(--warning-50);
+      border-left: 3px solid var(--warning-400);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: var(--space-4);
+      font-size: var(--text-sm);
+      color: var(--neutral-700);
+      line-height: 1.6;
+    }
+
+    .instructions strong { color: var(--warning-600); }
+
+    /* ── Responsive ── */
+    @media (max-width: 480px) {
+      body { padding: var(--space-4); }
+      .card-header { padding: var(--space-6); }
+      .card-body { padding: var(--space-5) var(--space-5) var(--space-6); }
+      .info-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       MARKUP
+  ============================================================ -->
+  <div class="card" role="main" aria-label="Medicine Dosage Calculator">
+
+    <!-- Header -->
+    <div class="card-header">
+      <p style="font-size:var(--text-sm);font-weight:800;letter-spacing:0.18em;text-transform:uppercase;opacity:0.7;margin-bottom:2px;">Durvet</p>
+      <p style="font-size:var(--text-2xl);font-weight:800;letter-spacing:-0.01em;margin-bottom:var(--space-1);">Ivermectin</p>
+      <h1 style="font-size:var(--text-lg);font-weight:600;opacity:0.9;">Dosage Calculator</h1>
+      <p>Enter patient weight to calculate the recommended medicine dose.</p>
+    </div>
+
+    <!-- Body -->
+    <div class="card-body">
+
+      <!-- Weight input -->
+      <div class="field">
+        <label for="weight">Patient Weight</label>
+        <div class="input-wrapper">
+          <input
+            type="number"
+            id="weight"
+            placeholder="e.g. 150"
+            min="0"
+            step="0.1"
+            inputmode="decimal"
+            autocomplete="off"
+            aria-describedby="weight-error"
+            onkeydown="handleKey(event)"
+          />
+          <span class="input-unit" id="unit-label" aria-hidden="true">lbs</span>
+        </div>
+        <div class="field-error" id="weight-error" role="alert" aria-live="polite">
+          <!-- error icon -->
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none"
+               stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <span id="error-text"></span>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <button class="btn-calc" onclick="calculateDosage()" aria-label="Calculate dosage">
+        Calculate Dosage
+      </button>
+      <button class="btn-reset" onclick="resetForm()">Clear / Reset</button>
+
+      <!-- Results (hidden until calculated) -->
+      <div id="results-area" aria-live="polite">
+        <hr class="divider" />
+        <p class="result-label">Recommended Dose</p>
+        <div class="result-pill">
+          <span class="result-value" id="dosage-value">0.00</span>
+          <span class="result-unit">ml</span>
+        </div>
+
+        <!-- Weight summary -->
+        <div class="info-grid">
+          <div class="info-card">
+            <div class="info-title">Weight (lbs)</div>
+            <div class="info-value" id="summary-lbs">—</div>
+          </div>
+          <div class="info-card">
+            <div class="info-title">Dose per lb</div>
+            <div class="info-value">1 / 125 ml</div>
+          </div>
+        </div>
+
+        <!-- Dosing instructions -->
+        <div class="instructions">
+          <strong>Dosing instructions:</strong><br />
+          Administer the calculated amount <strong>once every 5 days</strong>.
+          Do not exceed the calculated dose. Consult a healthcare professional
+          if the patient's condition changes.<br /><br />
+          <strong>How to take:</strong> Do not take by itself — pour the dose into a shot glass and add juice or any drink you like.
+        </div>
+
+      </div>
+
+      <div style="
+        margin-top: 28px;
+        padding-top: 16px;
+        border-top: 1px solid #e5e7eb;
+        text-align: center;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: #9ca3af;
+      ">
+        Designed &amp; Tested by Tony
+      </div>
+
+    </div><!-- /card-body -->
+  </div><!-- /card -->
+
+  <!-- ============================================================
+       JAVASCRIPT
+       All logic lives here — no external scripts needed.
+  ============================================================ -->
+  <script>
+    // ── State ───────────────────────────────────────────────────
+    // Dosage formula: 1 ml per 125 lbs of body weight.
+    const DOSAGE_RATIO = 125; // lbs per ml
+
+    // ── Validation ───────────────────────────────────────────────
+    /**
+     * Validates the weight input.
+     * Returns { valid: boolean, value: number|null, message: string }
+     */
+    function validateWeight(raw) {
+      // Empty / whitespace
+      if (raw === '' || raw === null || raw === undefined) {
+        return { valid: false, value: null, message: 'Please enter a weight.' };
+      }
+
+      const num = parseFloat(raw);
+
+      // Not a number
+      if (isNaN(num)) {
+        return { valid: false, value: null, message: 'Weight must be a numeric value.' };
+      }
+
+      // Zero or negative
+      if (num <= 0) {
+        return { valid: false, value: null, message: 'Weight must be greater than zero.' };
+      }
+
+      // Unrealistically large (> 1500 lbs)
+      if (num > 1500) {
+        return {
+          valid: false, value: null,
+          message: 'Weight seems unrealistic (max 1500 lbs). Please double-check.'
+        };
+      }
+
+      return { valid: true, value: num, message: '' };
+    }
+
+    /** Show an inline validation error. */
+    function showError(message) {
+      const errorEl  = document.getElementById('weight-error');
+      const textEl   = document.getElementById('error-text');
+      const inputEl  = document.getElementById('weight');
+
+      textEl.textContent = message;
+      errorEl.classList.add('visible');
+      inputEl.classList.add('input-error');
+      inputEl.setAttribute('aria-invalid', 'true');
+    }
+
+    /** Clear any displayed error. */
+    function clearError() {
+      const errorEl = document.getElementById('weight-error');
+      const inputEl = document.getElementById('weight');
+
+      errorEl.classList.remove('visible');
+      inputEl.classList.remove('input-error');
+      inputEl.removeAttribute('aria-invalid');
+    }
+
+    // ── Core calculation ─────────────────────────────────────────
+    // Formula: dosage (ml) = weight_lbs / DOSAGE_RATIO
+    function computeDosage(weightLbs) {
+      return weightLbs / DOSAGE_RATIO;
+    }
+
+    // ── Main handler ─────────────────────────────────────────────
+    /** Called by the Calculate button. Validates input then shows results. */
+    function calculateDosage() {
+      clearError();
+
+      const raw        = document.getElementById('weight').value.trim();
+      const validation = validateWeight(raw);
+
+      if (!validation.valid) {
+        showError(validation.message);
+        document.getElementById('results-area').classList.remove('visible');
+        return;
+      }
+
+      const weight   = validation.value;
+      const dosage   = computeDosage(weight);
+
+      // Populate result
+      document.getElementById('dosage-value').textContent = dosage.toFixed(2);
+      document.getElementById('summary-lbs').textContent  = weight.toFixed(1) + ' lbs';
+
+      // Show results with animation (re-trigger by toggling class)
+      const resultsArea = document.getElementById('results-area');
+      resultsArea.classList.remove('visible');
+      // Force reflow so the animation re-runs each time
+      void resultsArea.offsetWidth;
+      resultsArea.classList.add('visible');
+    }
+
+    // ── Reset ────────────────────────────────────────────────────
+    /** Clear all inputs and hide the results panel. */
+    function resetForm() {
+      document.getElementById('weight').value = '';
+      clearError();
+      document.getElementById('results-area').classList.remove('visible');
+      document.getElementById('weight').focus();
+    }
+
+    // ── Keyboard UX ──────────────────────────────────────────────
+    /** Allow pressing Enter in the weight field to trigger calculation. */
+    function handleKey(event) {
+      if (event.key === 'Enter') {
+        calculateDosage();
+      }
+    }
+  </script>
+
+</body>
+</html>
